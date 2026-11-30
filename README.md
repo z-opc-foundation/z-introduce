@@ -1,6 +1,6 @@
 # z-introduce
 
-> z-opc-foundation 组织的仓库展示站（当前登记 **58 仓**，按 lead manifest 非 retired 条目计）。
+> z-opc-foundation 组织的仓库展示站（当前登记 **57 仓**，按 lead manifest 非 retired 条目计）。
 > 纯静态，无后端、无构建步骤。
 
 本仓不是业务仓，是**只读展示工程**：把组织旗下全部登记仓库的实测元数据
@@ -24,22 +24,31 @@ python3 tools/generate.py
 ```
 
 它会读取 `../z-opc-foundation-lead/003_辅助能力/bootstrap/manifest.json`，
-排除 `status=retired` 后拿到全仓事实表（当前 58 条），再逐仓实测 README / pom / 模块目录 / git 状态，
+排除 `status=retired` 后拿到全仓事实表（当前 57 条），再逐仓实测 README / pom / 模块目录 / git 状态，
 输出 `assets/data.js`（页面用）与 `assets/data.json`（便于二次加工）。
 依赖统计读取已有的 `../z-opc-foundation-lead/003_辅助能力/maven-inventory/out/inventory.json`；
 快照缺失或未覆盖有效仓时拒绝生成，不自动执行扫描器或访问网络。
 
+本生成器同时是组织级**平台事实管线**：`MIDDLEWARE` 中间件台账（每仓必须在有效 manifest
+内，退役即拒绝生成）与 z-team welcome 页的只读事实模块
+`z-team/_frontend/z-team-component/src/zteam/pages/welcome/data/platform-facts.gen.ts`
+也由这里产出——welcome 页的仓数 / 分层 / 中间件清单全部 import 生成事实，不再手抄第二份。
+welcome 的 `data/` 目录不存在（单独 clone 本仓）时自动跳过该产物，不影响本站生成。
+
 分层表 `LAYERS` 与一句话定位 `TAGS` 是手维护的。新增仓漏分类/定位、残留退役或未登记项、
 重复分层、manifest 重复仓名都会在**写盘之前报错退出**，不会产出一个「卡片有仓、
 分层表里没有」的半旧站点。`NOTES` 也不允许挂在有效集合以外。
-生成器只读本地源文件并执行 `git rev-list` / `git log`，只写本站的两份数据产物，不拉取、不推送。
+生成器只读本地源文件并执行 `git rev-list` / `git log`，只写本站两份数据产物与
+welcome 的一份事实模块，不拉取、不推送。
 
 ## 目录
 
 ```
 index.html            页面结构
 assets/style.css      样式（深色技术风，各展示分层用色相区分）
-assets/app.js         渲染 / 搜索 / 筛选 / 详情抽屉
+assets/core.js        选择器与工具（纯函数：转义 / 匹配 / 分层索引）
+assets/renderers.js   渲染单元（纯函数：卡片 / 抽屉 / 榜单 → 受控 HTML）
+assets/app.js         状态机 / 事件绑定 / 渲染调度（搜索 / 筛选 / 详情抽屉）
 assets/data.js        生成产物，勿手改
 assets/data.json      同上，JSON 形态
 tools/generate.py     数据生成器
@@ -81,7 +90,7 @@ python3 tools/test_readme_claims.py   # README 定量主张自守卫（unittest�
 既不进卡片，也不进分层表与依赖榜单。`z-camuda` 仍按 manifest 收录；z-boot README
 称其已归档的材料差异放在注记里，不擅自更改权威集合。
 
-本次磁盘与有效 manifest 均为 58 仓，但原始名称集合不相等：
+本次磁盘与有效 manifest 均为 57 仓，但原始名称集合不相等：
 manifest 独有 `z-frontend-render`，磁盘独有 `z-render`。后者的 README 和 package.json
 标识前者，故只做本地目录映射，卡片名与远端链接仍遵循 manifest；不改台账、不改目录。
 同名目录优先；回退到别名时核对 npm 包身份，失败则拒绝生成。

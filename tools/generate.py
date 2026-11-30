@@ -7,6 +7,10 @@
 assets/data.js 供前端渲染。仓库集合以非 retired 的 manifest 条目为准；
 分层是本站按各仓 README 维护的展示分组，不是实时部署拓扑。
 
+本生成器同时是组织级「平台事实」管线：middleware 台账与 platform-facts.gen.ts
+（z-team welcome 页的只读事实模块）也由这里产出 —— welcome 页不再手抄仓数 /
+分层 / 中间件清单，杜绝同一组织两套口径。
+
     python3 tools/generate.py            # 生成
     python3 tools/generate.py --root ..  # 指定仓库根（默认上一级）
 
@@ -161,6 +165,127 @@ NOTES = {
 
 # 被依赖 TOP3 与「独立仓」两组读数一律在 main() 里现算自 lead 的 maven-inventory 产物，
 # 不在这里写死 —— 写死的那一轮就是它和 lead 对不上、要人工追的那一轮。
+
+# 自研中间件台账（middleware 工作台的展示组，端口为生产实况）。
+# 每一项的 repo 必须仍在有效 manifest 里 —— 退役（如 z-kb）即拒绝生成，
+# 不允许任何展示面再宣传一个不存在的组件。
+MIDDLEWARE = [
+    {"repo": "z-cache", "name": "缓存", "port": ":6379", "desc": "Redis 协议缓存"},
+    {"repo": "z-config", "name": "配置中心", "port": "", "desc": "配置项查询、编辑与发布，变更历史可回溯"},
+    {"repo": "z-gw", "name": "网关", "port": ":9090", "desc": "路由配置与代理转发"},
+    {"repo": "z-graph", "name": "图数据库", "port": ":8091", "desc": "图查询与版本链"},
+    {"repo": "z-mist", "name": "密钥中心", "port": "", "desc": "密钥台账、应用接入与授权校验"},
+    {"repo": "z-meta", "name": "元数据中心", "port": "", "desc": "应用、租户与数据字典的统一台账"},
+    {"repo": "z-msg", "name": "消息中心", "port": "", "desc": "收件箱与会话消息的统一入口"},
+    {"repo": "z-mq", "name": "消息队列", "port": ":9877", "desc": "Topic 与订阅，NameServer 独立进程"},
+    {"repo": "z-oss", "name": "对象存储", "port": ":12888", "desc": "桶、对象与预签名"},
+    {"repo": "z-rpc", "name": "服务注册", "port": ":20880", "desc": "RPC 服务注册与调用"},
+    {"repo": "z-vector", "name": "向量检索", "port": ":6334", "desc": "集合管理与相似检索"},
+]
+
+# 平台事实（platform-facts）的第三个写盘目标：z-team welcome 页的生成事实模块。
+# 目录不存在（如单独 clone z-introduce）时跳过并提示，不影响本站产物。
+WELCOME_FACTS_REL = os.path.join(
+    "z-team", "_frontend", "z-team-component", "src", "zteam",
+    "pages", "welcome", "data", "platform-facts.gen.ts")
+
+
+def validate_middleware(manifest):
+    """中间件台账里的每一仓都必须仍在有效 manifest 中，否则拒绝写盘。"""
+    active = set(manifest)
+    problems = [m["repo"] for m in MIDDLEWARE if m["repo"] not in active]
+    dup = len({m["repo"] for m in MIDDLEWARE}) != len(MIDDLEWARE)
+    if problems or dup:
+        raise ValueError(
+            "MIDDLEWARE 台账与有效 manifest 不一致（退役/重复即拒绝）: "
+            + "、".join(sorted(set(problems)) or ["存在重复项"]))
+    return MIDDLEWARE
+
+
+def write_welcome_facts(root, projects, middleware, today):
+    """把平台事实写成 z-team welcome 页的只读 TS 模块（写盘目标目录存在才写）。
+
+    这是「单一事实源」契约层：welcome 页不再手抄仓数 / 分层 / 中间件清单，
+    一律 import 本模块。数字与 z-introduce 同一次生成、同一份口径。
+    """
+    by_name = {p["name"]: p for p in projects}
+    layers_facts = [
+        {
+            "id": layer["id"], "name": layer["name"], "en": layer["en"],
+            "tagline": layer["tagline"],
+            "repos": [
+                {"name": name, "tagline": TAGS[name],
+                 "published": by_name[name]["published"]}
+                for name in layer["repos"]
+            ],
+        }
+        for layer in LAYERS
+    ]
+    org = {
+        "repos": len(projects),
+        "cloned": sum(1 for p in projects if p["cloned"]),
+        "publishedCentral": sum(1 for p in projects
+                                if p["published"] == "central" and p["maven"]),
+        "publishedNpm": sum(1 for p in projects
+                            if p["published"] == "central" and not p["maven"]),
+        "layers": len(LAYERS),
+        "middleware": len(middleware),
+        "codeFiles": sum(p["codeFiles"] for p in projects if p["cloned"]),
+        "commits": sum(p["commits"] for p in projects if p["cloned"]),
+        "generated": today,
+    }
+    ts = (
+        "/* 由 z-introduce/tools/generate.py 于 %s 从 %d 个仓库实测生成，勿手改。\n"
+        " * 单一事实源：welcome 页的全部组织级数字（仓数 / 分层 / 中间件）只允许来自本模块。\n"
+        " * 重新生成：python3 ../z-introduce/tools/generate.py\n"
+        " */\n"
+        "export interface FactsOrg {\n"
+        "    repos: number;\n"
+        "    cloned: number;\n"
+        "    publishedCentral: number;\n"
+        "    publishedNpm: number;\n"
+        "    layers: number;\n"
+        "    middleware: number;\n"
+        "    codeFiles: number;\n"
+        "    commits: number;\n"
+        "    generated: string;\n"
+        "}\n"
+        "export interface FactsRepo {\n"
+        "    name: string;\n"
+        "    tagline: string;\n"
+        "    published: string;\n"
+        "}\n"
+        "export interface FactsLayer {\n"
+        "    id: string;\n"
+        "    name: string;\n"
+        "    en: string;\n"
+        "    tagline: string;\n"
+        "    repos: FactsRepo[];\n"
+        "}\n"
+        "export interface FactsMiddleware {\n"
+        "    repo: string;\n"
+        "    name: string;\n"
+        "    port: string;\n"
+        "    desc: string;\n"
+        "}\n"
+        "export interface PlatformFacts {\n"
+        "    org: FactsOrg;\n"
+        "    layers: FactsLayer[];\n"
+        "    middleware: FactsMiddleware[];\n"
+        "}\n"
+        "export const PLATFORM_FACTS: PlatformFacts = %s;\n"
+        % (today, org["repos"], json.dumps(
+            {"org": org, "layers": layers_facts, "middleware": middleware},
+            ensure_ascii=False, indent=4))
+    )
+    target = os.path.join(root, WELCOME_FACTS_REL)
+    parent = os.path.dirname(target)
+    if not os.path.isdir(parent):
+        print("   跳过 platform-facts.gen.ts（目标目录不存在：%s）" % parent)
+        return
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(ts)
+    print("   平台事实 → %s" % os.path.relpath(target, root))
 
 
 def run(cmd, cwd):
@@ -381,6 +506,7 @@ def main():
         try:
             manifest = active_repositories(json.load(fh)["repositories"])
             layer_of = validate_catalog(manifest, LAYERS, TAGS, NOTES)
+            middleware = validate_middleware(manifest)
         except ValueError as exc:
             sys.exit(str(exc))
 
@@ -534,6 +660,7 @@ def main():
         "generated": datetime.date.today().isoformat(),
         "projects": projects,
     }
+    today = data["generated"]
 
     # 再钉最终卡片集合：无缺失、无额外项、无重复；所有检查都在写盘前。
     names = [p["name"] for p in projects]
@@ -551,6 +678,7 @@ def main():
             fh.write(payload)
             if header:
                 fh.write(";\n")
+    write_welcome_facts(root, projects, middleware, today)
     print("%d 仓 → %s" % (len(projects), out_dir))
     print("   已 clone %d · 代码文件 %d · 模块 %d · 提交 %d" % (
         data["stats"]["cloned"], data["stats"]["codeFiles"],
