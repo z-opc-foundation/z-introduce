@@ -85,13 +85,13 @@ LAYERS = [
         "tagline": "认知域建模 + 识别→脱敏→水印→审计四段流水线",
         "desc": "认知域（z-cognition / z-ontology）负责把知识组织成有类型、可推理的形状；"
                 "数据安全线以 z-security（原名 z-biz-security，2026-12-15 正名）为缝合层，"
-                "串起敏感识别（z-sense）、脱敏遮蔽（z-mask）、水印溯源（z-watermark）与"
+                "串起敏感识别（z-security-sense）、脱敏遮蔽（z-mask）、水印溯源（z-security-watermark）与"
                 "合规留痕（z-audit）四段；终端/供应链/AI/设计期/红队各面为 z-security-* 能力仓"
                 "（baseline / telemetry / detect / response / forensics / threatintel / "
                 "supplychain / llm / threatmodel / redteam）。这里是按主题合并的展示组；"
                 "z-security 的工程定位仍是 L1 业务编排仓（缝合层），能力仓为 L3。",
         "repos": ["z-cognition", "z-ontology", "z-security",
-                  "z-sense", "z-mask", "z-watermark", "z-audit",
+                  "z-security-sense", "z-mask", "z-security-watermark", "z-audit",
                   "z-security-baseline", "z-security-telemetry", "z-security-detect",
                   "z-security-response", "z-security-forensics", "z-security-threatintel",
                   "z-security-supplychain", "z-security-llm", "z-security-threatmodel",
@@ -162,9 +162,9 @@ TAGS = {
     "z-security-llm": "LLM 应用安全守卫与评测（四点位护栏 + 工具分级策略 + 红队评测集）",
     "z-security-threatmodel": "威胁建模与风险评估工作台（DFD + STRIDE + 攻击树 + DREAD）",
     "z-security-redteam": "紫队与检测覆盖度工作台（威胁假设 + 攻击路径 + 检测工程待办）",
-    "z-sense": "敏感识别与分类分级引擎",
+    "z-security-sense": "敏感识别与分类分级引擎",
     "z-mask": "脱敏与遮蔽引擎",
-    "z-watermark": "水印引擎（显式 / 隐写 / 盲水印溯源）",
+    "z-security-watermark": "水印引擎（显式 / 隐写 / 盲水印溯源）",
     "z-audit": "审计与合规留痕（事件模型 + 哈希链 + 留存期）",
     "z-frontend-markdown": "共享 Markdown 渲染与编辑组件包",
 }
