@@ -1,6 +1,6 @@
 # z-introduce
 
-> z-opc-foundation 组织的仓库展示站（当前登记 **57 仓**，按 lead manifest 非 retired 条目计）。
+> z-opc-foundation 组织的仓库展示站（当前登记 **67 仓**，按 lead manifest 非 retired 条目计）。
 > 纯静态，无后端、无构建步骤。
 
 本仓不是业务仓，是**只读展示工程**：把组织旗下全部登记仓库的实测元数据
@@ -24,7 +24,7 @@ python3 tools/generate.py
 ```
 
 它会读取 `../z-opc-foundation-lead/003_辅助能力/bootstrap/manifest.json`，
-排除 `status=retired` 后拿到全仓事实表（当前 57 条），再逐仓实测 README / pom / 模块目录 / git 状态，
+排除 `status=retired` 后拿到全仓事实表（当前 67 条），再逐仓实测 README / pom / 模块目录 / git 状态，
 输出 `assets/data.js`（页面用）与 `assets/data.json`（便于二次加工）。
 依赖统计读取已有的 `../z-opc-foundation-lead/003_辅助能力/maven-inventory/out/inventory.json`；
 快照缺失或未覆盖有效仓时拒绝生成，不自动执行扫描器或访问网络。
@@ -90,13 +90,13 @@ python3 tools/test_readme_claims.py   # README 定量主张自守卫（unittest�
 既不进卡片，也不进分层表与依赖榜单。`z-camuda` 仍按 manifest 收录；z-boot README
 称其已归档的材料差异放在注记里，不擅自更改权威集合。
 
-本次磁盘与有效 manifest 均为 57 仓，但原始名称集合不相等：
-manifest 独有 `z-frontend-render`，磁盘独有 `z-render`。后者的 README 和 package.json
-标识前者，故只做本地目录映射，卡片名与远端链接仍遵循 manifest；不改台账、不改目录。
-同名目录优先；回退到别名时核对 npm 包身份，失败则拒绝生成。
-当前映射后全部有效仓均已 clone 且有 README 摘要；以后摘要缺失时如实标注，不编造。
+本次有效 manifest 67 仓、磁盘已 clone 65 仓：`z-indexer`、`z-ontology` 本机无目录（卡片照收、
+无 README 摘要如实标注）；名称集合亦不相等：manifest 独有 `z-frontend-render`，磁盘独有
+`z-render`。后者的 README 和 package.json 标识前者，故只做本地目录映射，卡片名与远端链接
+仍遵循 manifest；不改台账、不改目录。同名目录优先；回退到别名时核对 npm 包身份，失败则拒绝生成。
+摘要缺失时如实标注，不编造。
 
-认知与数据安全是主题展示组，其中 `z-biz-security` 的工程定位仍是 L1 编排仓；
+认知与数据安全是主题展示组，其中 `z-security`（原名 `z-biz-security`，2026-12-15 正名）的工程定位仍是 L1 编排仓，`z-security-*` 为 L3 能力仓；
 「孵化层」沿用站内名称，不代表没有 starter、未发布或未实现。
 
 ## 已知边界

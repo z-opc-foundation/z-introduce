@@ -84,11 +84,18 @@ LAYERS = [
         "id": "cognition", "name": "认知与数据安全层", "en": "Cognition & Security",
         "tagline": "认知域建模 + 识别→脱敏→水印→审计四段流水线",
         "desc": "认知域（z-cognition / z-ontology）负责把知识组织成有类型、可推理的形状；"
-                "数据安全线以 z-biz-security 为编排层，串起敏感识别（z-sense）、"
-                "脱敏遮蔽（z-mask）、水印溯源（z-watermark）与合规留痕（z-audit）四段。"
-                "这里是按主题合并的展示组；z-biz-security 的工程定位仍是 L1 业务编排仓。",
-        "repos": ["z-cognition", "z-ontology", "z-biz-security",
-                  "z-sense", "z-mask", "z-watermark", "z-audit"],
+                "数据安全线以 z-security（原名 z-biz-security，2026-12-15 正名）为缝合层，"
+                "串起敏感识别（z-sense）、脱敏遮蔽（z-mask）、水印溯源（z-watermark）与"
+                "合规留痕（z-audit）四段；终端/供应链/AI/设计期/红队各面为 z-security-* 能力仓"
+                "（baseline / telemetry / detect / response / forensics / threatintel / "
+                "supplychain / llm / threatmodel / redteam）。这里是按主题合并的展示组；"
+                "z-security 的工程定位仍是 L1 业务编排仓（缝合层），能力仓为 L3。",
+        "repos": ["z-cognition", "z-ontology", "z-security",
+                  "z-sense", "z-mask", "z-watermark", "z-audit",
+                  "z-security-baseline", "z-security-telemetry", "z-security-detect",
+                  "z-security-response", "z-security-forensics", "z-security-threatintel",
+                  "z-security-supplychain", "z-security-llm", "z-security-threatmodel",
+                  "z-security-redteam"],
     },
     {
         "id": "incub", "name": "孵化层", "en": "Incubation",
@@ -144,7 +151,17 @@ TAGS = {
     "z-etl": "ETL 引擎域（reader → transform → writer）",
     "z-cognition": "业务认知域（术语 / 概念 / 证据链 / 消歧 / 影响面）",
     "z-ontology": "本体层 · TBox/ABox + RDFS 子集推理 + 一致性校验",
-    "z-biz-security": "数据安全域编排层（场景→策略→四段流水线）",
+    "z-security": "数据安全线缝合层（场景→策略→四段流水线 + 拦截判定 + 对外防护入口）",
+    "z-security-baseline": "终端基线合规引擎（规则库 + 只读探针 + 评分报告；只判定不改动）",
+    "z-security-telemetry": "终端采集与遥测引擎（事件模型 + 探测器 + NDJSON 导出）",
+    "z-security-detect": "端点检测引擎（规则模型 + 条件求值 + 窗口阈值 + 告警抑制）",
+    "z-security-response": "响应处置引擎（剧本 + 审批闸 + 执行器 + 回滚）",
+    "z-security-forensics": "终端取证引擎（只读采集 + 时间线 + 自校验取证包）",
+    "z-security-threatintel": "威胁情报与狩猎工作台（IOC 库 + 比对 + ATT&CK 目录 + 狩猎查询）",
+    "z-security-supplychain": "软件供应链安全与准入工作台（SBOM 解析 + 漏洞匹配 + 许可证 + 准入闸）",
+    "z-security-llm": "LLM 应用安全守卫与评测（四点位护栏 + 工具分级策略 + 红队评测集）",
+    "z-security-threatmodel": "威胁建模与风险评估工作台（DFD + STRIDE + 攻击树 + DREAD）",
+    "z-security-redteam": "紫队与检测覆盖度工作台（威胁假设 + 攻击路径 + 检测工程待办）",
     "z-sense": "敏感识别与分类分级引擎",
     "z-mask": "脱敏与遮蔽引擎",
     "z-watermark": "水印引擎（显式 / 隐写 / 盲水印溯源）",
@@ -158,8 +175,9 @@ NOTES = {
               "消费入口为 z-boot-parent；旧 Central 制品保留不代表当前拓扑。",
     "z-team": "据本仓 README「仓的由来」：2026-10-20 从 z-opc 迁出，"
               "当前为自带父 POM、reactor 与前端组件包的独立仓，不是空占位。",
-    "z-biz-security": "据本仓 README：L1 业务编排仓，只做编排与拦截判定，"
-                      "不自行实现识别、脱敏、水印、审计算法。",
+    "z-security": "据本仓 README：2026-12-15 自 z-biz-security 正名；L1 业务编排仓（缝合层），"
+                  "只做编排与拦截判定，不自行实现识别、脱敏、水印、审计算法。"
+                  "其 z-security-* 能力仓（终端/供应链/AI 安全/威胁建模/红队）为 L3，不设缝合层。",
     "z-introduce": "本站本身：纯静态，无后端；本地实测数据与登记快照分开标注。",
 }
 
