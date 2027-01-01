@@ -111,6 +111,7 @@ python3 tools/test_readme_claims.py   # README 定量主张自守卫（unittest�
 本项目文档统一收口在 `_doc/` 下（八类固定编号表，桶按需存在）:
 
 - [`_doc/001_arch/`](_doc/001_arch/) — 架构、接口、DB schema、协议、路线图
+- [`_doc/003_script/`](_doc/003_script/) — 脚本与工具
 
 ## 许可
 
